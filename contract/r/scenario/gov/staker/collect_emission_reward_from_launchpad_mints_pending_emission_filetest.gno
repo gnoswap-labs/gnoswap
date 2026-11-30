@@ -147,10 +147,12 @@ func collectCombinedReward(cur realm) {
 	balanceBefore := gns.BalanceOf(projectAddr)
 	lp.CollectProtocolFee(cross(cur))
 	balanceAfter := gns.BalanceOf(projectAddr)
-	ufmt.Printf("[EXPECTED] combined claim paid pending emission: %t\n", balanceAfter > balanceBefore)
+	ufmt.Printf("[EXPECTED] combined claim paid GNS (base units): %d\n", balanceAfter-balanceBefore)
+	remaining, _, _ := staker.GetClaimableRewardByLaunchpad(projectAddr)
+	ufmt.Printf("[EXPECTED] remaining claimable GNS (base units): %d\n", remaining)
 
 	lp.CollectEmissionReward(cross(cur))
-	ufmt.Printf("[EXPECTED] split claim did not pay again: %t\n", gns.BalanceOf(projectAddr) == balanceAfter)
+	ufmt.Printf("[EXPECTED] subsequent split claim paid GNS (base units): %d\n", gns.BalanceOf(projectAddr)-balanceAfter)
 }
 
 // Output:
@@ -175,5 +177,6 @@ func collectCombinedReward(cur realm) {
 // [EXPECTED] collected amount in same block: 0
 //
 // [SCENARIO] 6. Collect pending emission through the combined claim
-// [EXPECTED] combined claim paid pending emission: true
-// [EXPECTED] split claim did not pay again: true
+// [EXPECTED] combined claim paid GNS (base units): 17836756
+// [EXPECTED] remaining claimable GNS (base units): 0
+// [EXPECTED] subsequent split claim paid GNS (base units): 0
