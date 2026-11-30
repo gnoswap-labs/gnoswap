@@ -192,6 +192,8 @@ func (gs *govStakerV1) CollectRewardFromLaunchPad(_ int, rlm realm, to address) 
 		))
 	}
 
+	emission.MintAndDistributeGns(cross(rlm))
+
 	emissionReward, protocolFeeRewards, err := gs.claimRewardsFromLaunchpad(0, rlm, to.String(), currentTimestamp)
 	if err != nil {
 		panic(err)

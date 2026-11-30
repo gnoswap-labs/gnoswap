@@ -63,6 +63,11 @@ func main(cur realm) {
 
 	println("[SCENARIO] 5. Collect again in the same block")
 	collectEmissionRewardAgain(cur)
+	println()
+
+	println("[SCENARIO] 6. Collect pending emission through the combined claim")
+	testing.SkipHeights(10)
+	collectCombinedReward(cur)
 }
 
 func setupEmission(cur realm) {
@@ -137,6 +142,17 @@ func collectEmissionRewardAgain(cur realm) {
 	ufmt.Printf("[EXPECTED] collected amount in same block: %d\n", collected)
 }
 
+func collectCombinedReward(cur realm) {
+	testing.SetRealm(projectRealm)
+	balanceBefore := gns.BalanceOf(projectAddr)
+	lp.CollectProtocolFee(cross(cur))
+	balanceAfter := gns.BalanceOf(projectAddr)
+	ufmt.Printf("[EXPECTED] combined claim paid pending emission: %t\n", balanceAfter > balanceBefore)
+
+	lp.CollectEmissionReward(cross(cur))
+	ufmt.Printf("[EXPECTED] split claim did not pay again: %t\n", gns.BalanceOf(projectAddr) == balanceAfter)
+}
+
 // Output:
 // [SCENARIO] 1. Start emission and set gov staker share
 // [INFO] emission distribution ratio changed: staker 70%, devops 20%, community 5%, govstaker 5%
@@ -157,3 +173,7 @@ func collectEmissionRewardAgain(cur realm) {
 //
 // [SCENARIO] 5. Collect again in the same block
 // [EXPECTED] collected amount in same block: 0
+//
+// [SCENARIO] 6. Collect pending emission through the combined claim
+// [EXPECTED] combined claim paid pending emission: true
+// [EXPECTED] split claim did not pay again: true
